@@ -10,7 +10,8 @@ import com.example.hotel.repository.RoomRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.time.Period;
+
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -21,8 +22,8 @@ public class BookingService {
     private final GuestRepository guestRepository;
 
     public BookingService(BookingRepository bookingRepository,
-                          RoomRepository roomRepository,
-                          GuestRepository guestRepository) {
+            RoomRepository roomRepository,
+            GuestRepository guestRepository) {
         this.bookingRepository = bookingRepository;
         this.roomRepository = roomRepository;
         this.guestRepository = guestRepository;
@@ -41,8 +42,7 @@ public class BookingService {
         Guest guest = guestRepository.findById(request.guestId()).orElseThrow();
 
         // calculamos las noches de la estancia
-        Period period = Period.between(request.checkIn(), request.checkOut());
-        int nights = period.getDays();
+        int nights = (int) ChronoUnit.DAYS.between(request.checkIn(), request.checkOut());
 
         BigDecimal total = room.getPricePerNight().multiply(BigDecimal.valueOf(nights));
 
