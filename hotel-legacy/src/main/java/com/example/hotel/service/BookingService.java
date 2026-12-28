@@ -1,6 +1,9 @@
 package com.example.hotel.service;
 
 import com.example.hotel.dto.BookingRequest;
+import com.example.hotel.handlerExceptions.exceptions.BookingNotFoundException;
+import com.example.hotel.handlerExceptions.exceptions.GuestNotFoundException;
+import com.example.hotel.handlerExceptions.exceptions.RoomNotFoundException;
 import com.example.hotel.model.Booking;
 import com.example.hotel.model.Guest;
 import com.example.hotel.model.Room;
@@ -33,12 +36,15 @@ public class BookingService {
     }
 
     public Booking findById(Long id) {
-        return bookingRepository.findById(id).orElseThrow();
+        return bookingRepository.findById(id)
+                .orElseThrow(() -> new BookingNotFoundException("Reserva no encontrada con id: " + id));
     }
 
     public Booking create(BookingRequest request) {
-        Room room = roomRepository.findById(request.roomId()).orElseThrow();
-        Guest guest = guestRepository.findById(request.guestId()).orElseThrow();
+        Room room = roomRepository.findById(request.roomId())
+                .orElseThrow(() -> new RoomNotFoundException("Habitacion no encontrada con id: " + request.roomId()));
+        Guest guest = guestRepository.findById(request.guestId())
+                .orElseThrow(() -> new GuestNotFoundException("Huesped no encontrado con id: " + request.guestId()));
 
         // calculamos las noches de la estancia
         Period period = Period.between(request.checkIn(), request.checkOut());
