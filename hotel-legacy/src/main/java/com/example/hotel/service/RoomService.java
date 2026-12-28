@@ -1,5 +1,6 @@
 package com.example.hotel.service;
 
+import com.example.hotel.handlerExceptions.exceptions.RoomNotFoundException;
 import com.example.hotel.model.Room;
 import com.example.hotel.repository.RoomRepository;
 import org.springframework.stereotype.Service;
@@ -20,7 +21,8 @@ public class RoomService {
     }
 
     public Room findById(Long id) {
-        return roomRepository.findById(id).orElseThrow();
+        return roomRepository.findById(id)
+                .orElseThrow(() -> new RoomNotFoundException("Habitacion no encontrada con id: " + id));
     }
 
     public Room create(Room room) {
